@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_pos_container_form" model="ir.ui.view">
+        <field name="name">pos.container.form</field>
+        <field name="model">pos.container</field>
+        <field name="arch" type="xml">
+            <form string="Container">
+                <sheet>
+                    <!-- Ribbon for a container at the customer -->
+                    <widget
+                        name="web_ribbon"
+                        title="With Customer"
+                        bg_color="text-bg-info"
+                        invisible="state != 'with_customer'"
+                    />
+
+                    <!-- Main title -->
+                    <div class="oe_title">
+                        <label for="name" string="Container" />
+                        <h1>
+                            <field name="name" placeholder="e.g. 500ml Jar" />
+                        </h1>
+                        <div class="o_row">
+                            <span class="fw-bold me-2">Barcode:</span>
+                            <field
+                                name="barcode"
+                                placeholder="Auto-generated on save"
+                            />
+                            <button
+                                name="action_generate_barcode"
+                                type="object"
+                                string="Regenerate"
+                                class="btn-secondary"
+                                invisible="not id"
+                                title="Regenerate a new valid EAN13 barcode"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Main information -->
+                    <group>
+                        <group string="Weight">
+                            <label for="tare" />
+                            <div class="o_row">
+                                <field
+                                    name="tare"
+                                    class="oe_inline"
+                                    widget="float"
+                                    digits="[12, 3]"
+                                />
+                                <span class="ms-1">kg</span>
+                            </div>
+                        </group>
+                        <group string="Deposit and Status">
+                            <field name="deposit_amount" widget="monetary" />
+                            <field name="state" widget="radio" />
+                        </group>
+                    </group>
+
+                    <!-- Traceability (for managers) -->
+                    <group
+                        string="Traceability"
+                        groups="point_of_sale.group_pos_manager"
+                    >
+                        <group>
+                            <field name="create_date" readonly="1" />
+                            <field name="create_uid" readonly="1" />
+                        </group>
+                        <group>
+                            <field name="write_date" readonly="1" />
+                            <field name="write_uid" readonly="1" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_pos_container_tree" model="ir.ui.view">
+        <field name="name">pos.container.tree</field>
+        <field name="model">pos.container</field>
+        <field name="arch" type="xml">
+            <list string="Containers">
+                <field name="barcode" />
+                <field name="name" />
+                <field name="tare" string="Tare (kg)" />
+                <field name="deposit_amount" string="Deposit" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'in_store'"
+                    decoration-info="state == 'with_customer'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_pos_container_search" model="ir.ui.view">
+        <field name="name">pos.container.search</field>
+        <field name="model">pos.container</field>
+        <field name="arch" type="xml">
+            <search string="Search a container">
+                <field name="name" />
+                <field name="barcode" />
+                <filter
+                    string="In Store"
+                    name="in_store"
+                    domain="[('state', '=', 'in_store')]"
+                />
+                <filter
+                    string="With Customer"
+                    name="with_customer"
+                    domain="[('state', '=', 'with_customer')]"
+                />
+                <separator />
+                <group>
+                    <filter
+                        string="Status"
+                        name="group_state"
+                        context="{'group_by': 'state'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_pos_container" model="ir.actions.act_window">
+        <field name="name">Containers</field>
+        <field name="res_model">pos.container</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pos_container_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new container
+            </p>
+            <p>
+                Containers are reusable receptacles for bulk sale.
+                Each container has an EAN13 barcode starting with "049".
+            </p>
+        </field>
+    </record>
+</odoo>

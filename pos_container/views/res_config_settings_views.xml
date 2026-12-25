@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_container" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pos.container</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='product_prices']" position="after">
+                <setting
+                    id="container_deposit"
+                    string="Container Deposit"
+                    help="Product used to invoice the deposit of reusable containers"
+                >
+                    <field name="pos_deposit_product_id" />
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

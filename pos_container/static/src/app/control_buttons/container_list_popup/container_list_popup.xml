@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_container.ContainerListPopup">
+        <Dialog contentClass="'h-100'" bodyClass="'p-0 d-flex flex-column'" size="'xl'">
+            <div class="container-list-popup d-flex flex-column h-100">
+                <!-- Header: Cancel | Search -->
+                <div
+                    class="d-flex align-items-center justify-content-start p-3 border-bottom bg-light gap-3"
+                >
+                    <!-- Left: Cancel -->
+                    <button class="btn btn-secondary btn-lg" t-on-click="cancel">
+                        « Cancel
+                    </button>
+
+                    <!-- Center: Search -->
+                    <div
+                        class="input-group flex-grow-1 mx-auto"
+                        style="max-width: 500px;"
+                    >
+                        <span class="input-group-text bg-white">
+                            <i class="fa fa-search text-muted" />
+                        </span>
+                        <input
+                            type="text"
+                            class="form-control"
+                            placeholder="Search container"
+                            t-att-value="state.searchTerm"
+                            t-on-input="onSearchInput"
+                            autofocus="true"
+                        />
+                    </div>
+                </div>
+
+                <!-- Container table -->
+                <div class="flex-grow-1 overflow-auto">
+                    <table class="table table-hover mb-0">
+                        <thead class="sticky-top bg-white">
+                            <tr>
+                                <th class="py-3">Name</th>
+                                <th class="py-3">Barcode</th>
+                                <th class="py-3">Weight</th>
+                                <th class="py-3">Deposit value</th>
+                                <th class="py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="filteredContainers.length === 0">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted p-5">
+                                        <i class="fa fa-inbox fa-3x mb-3 d-block" />
+                                        <span>No container found</span>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t
+                                t-foreach="filteredContainers"
+                                t-as="container"
+                                t-key="container.id"
+                            >
+                                <tr
+                                    class="cursor-pointer"
+                                    t-on-click="() => this.selectContainer(container)"
+                                >
+                                    <td class="py-3" t-esc="container.name" />
+                                    <td
+                                        class="py-3 font-monospace"
+                                        t-esc="container.barcode"
+                                    />
+                                    <td
+                                        class="py-3"
+                                        t-esc="formatWeight(container.tare)"
+                                    />
+                                    <td class="py-3"><t
+                                        t-esc="formatDeposit(container.deposit_amount)"
+                                    /> €</td>
+                                    <td
+                                        class="py-3"
+                                        t-esc="stateLabel(container.state)"
+                                    />
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>

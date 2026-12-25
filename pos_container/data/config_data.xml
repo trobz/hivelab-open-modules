@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Enable units of measure for all users -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('uom.group_uom'))]" />
+    </record>
+
+    <!-- Force 3 decimals for product quantities (scale metrological compliance) -->
+    <record id="product.decimal_product_uom" model="decimal.precision">
+        <field name="digits" eval="3" />
+    </record>
+</odoo>
