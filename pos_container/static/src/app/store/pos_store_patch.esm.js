@@ -173,21 +173,28 @@ patch(PosStore.prototype, {
         if (!line || line.is_deposit_line) {
             return;
         }
+        const existing = order.lines.find(
+            (l) => l.is_deposit_line && l.deposit_for_line_uuid === line.uuid
+        );
+
         const container = line.container_id;
-        if (!container || !(container.deposit_amount > 0)) {
-            return;
-        }
         const depositProduct = this.config.deposit_product_id;
-        if (!depositProduct) {
+        if (!container || !depositProduct) {
+            if (existing) {
+                order.removeOrderline(existing);
+            }
             return;
         }
 
-        // Only a container currently "with customer" refunds (negative);
-        // anything else (in_store or no state) charges the deposit (positive).
+        const depositAmount = container.deposit_amount || 0;
         const price =
-            container.state === "with_customer"
-                ? -container.deposit_amount
-                : container.deposit_amount;
+            container.state === "with_customer" ? -depositAmount : depositAmount;
+
+        if (existing) {
+            existing.price_unit = price;
+            existing.container_id = container;
+            return;
+        }
 
         const depositLine = await this.addLineToOrder(
             {product_id: depositProduct, qty: 1, price_unit: price},
@@ -198,6 +205,7 @@ patch(PosStore.prototype, {
         if (depositLine) {
             depositLine.is_deposit_line = true;
             depositLine.container_id = container;
+            depositLine.deposit_for_line_uuid = line.uuid;
         }
     },
 });

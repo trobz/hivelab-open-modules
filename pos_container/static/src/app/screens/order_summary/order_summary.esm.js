@@ -142,6 +142,8 @@ patch(OrderSummary.prototype, {
         // Mettre à jour la quantité (poids net)
         orderline.set_quantity(result.weight);
 
+        await this.pos._addContainerDepositLine(orderline, this.currentOrder);
+
         // Notification de confirmation
         const modeText = result.isManualWeight ? " (MANUEL)" : "";
         this.notification.add(
